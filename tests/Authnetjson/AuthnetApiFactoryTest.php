@@ -20,6 +20,7 @@ use Authnetjson\Exception\AuthnetInvalidServerException;
 use PHPUnit\Framework\TestCase;
 use Curl\Curl;
 use ReflectionClass;
+use ReflectionClassConstant;
 use ReflectionMethod;
 
 class AuthnetApiFactoryTest extends TestCase
@@ -327,5 +328,21 @@ class AuthnetApiFactoryTest extends TestCase
         $reflectionMethod = new ReflectionMethod(AuthnetApiFactory::class, 'getWebhooksURL');
         $reflectionMethod->setAccessible(true);
         $reflectionMethod->invoke(null, $endpoint);
+    }
+
+    /**
+     * Every request carries the API login, transaction key and often card data, so the
+     * Authorize.Net server certificate and host name must be verified.
+     *
+     * @covers \Authnetjson\AuthnetApiFactory::getJsonApiHandler
+     * @covers \Authnetjson\AuthnetApiFactory::getWebhooksHandler
+     */
+    public function testCurlOptionsVerifyTlsCertificate(): void
+    {
+        $reflectionConstant = new ReflectionClassConstant(AuthnetApiFactory::class, 'CURL_OPTIONS');
+        $curlOptions        = $reflectionConstant->getValue();
+
+        self::assertTrue($curlOptions[CURLOPT_SSL_VERIFYPEER]);
+        self::assertSame(2, $curlOptions[CURLOPT_SSL_VERIFYHOST]);
     }
 }
