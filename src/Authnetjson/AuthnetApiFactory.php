@@ -44,6 +44,19 @@ class AuthnetApiFactory
     const USE_CDN_SERVER = 2;
 
     /**
+     * @const cURL options shared by every API handler. Requests carry the API login, transaction key
+     *        and often card data, so the server certificate and host name are always verified.
+     */
+    const CURL_OPTIONS = [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_SSL_VERIFYPEER => true,
+        CURLOPT_SSL_VERIFYHOST => 2,
+        CURLOPT_HEADER         => false,
+        CURLOPT_TIMEOUT        => 10,
+        CURLOPT_CONNECTTIMEOUT => 10,
+    ];
+
+    /**
      * Validates the Authorize.Net credentials and returns a Request object to be used to make an API call.
      *
      * @param string $login Authorize.Net API Login ID
@@ -65,11 +78,9 @@ class AuthnetApiFactory
         }
 
         $curl = new Curl();
-        $curl->setOpt(CURLOPT_RETURNTRANSFER, true);
-        $curl->setOpt(CURLOPT_SSL_VERIFYPEER, false);
-        $curl->setOpt(CURLOPT_HEADER, false);
-        $curl->setOpt(CURLOPT_TIMEOUT, 10);
-        $curl->setOpt(CURLOPT_CONNECTTIMEOUT, 10);
+        foreach (self::CURL_OPTIONS as $option => $value) {
+            $curl->setOpt($option, $value);
+        }
         $curl->setHeader('Content-Type', 'text/json');
 
         $object = new AuthnetJsonRequest($login, $transaction_key, $api_url);
@@ -166,11 +177,9 @@ class AuthnetApiFactory
         $base64credentials = base64_encode(sprintf('%s:%s', $login, $transaction_key));
 
         $curl = new Curl();
-        $curl->setOpt(CURLOPT_RETURNTRANSFER, true);
-        $curl->setOpt(CURLOPT_SSL_VERIFYPEER, false);
-        $curl->setOpt(CURLOPT_HEADER, false);
-        $curl->setOpt(CURLOPT_TIMEOUT, 10);
-        $curl->setOpt(CURLOPT_CONNECTTIMEOUT, 10);
+        foreach (self::CURL_OPTIONS as $option => $value) {
+            $curl->setOpt($option, $value);
+        }
         $curl->setHeader('Content-Type', 'application/json');
         $curl->setHeader('Authorization', sprintf('Basic %s', $base64credentials));
 

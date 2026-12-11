@@ -328,4 +328,18 @@ class AuthnetApiFactoryTest extends TestCase
         $reflectionMethod->setAccessible(true);
         $reflectionMethod->invoke(null, $endpoint);
     }
+
+    /**
+     * Every request carries the API login, transaction key and often card data, so the
+     * Authorize.Net server certificate and host name must be verified.
+     *
+     * @covers \JohnConde\Authnet\AuthnetApiFactory::getJsonApiHandler
+     * @covers \JohnConde\Authnet\AuthnetApiFactory::getWebhooksHandler
+     */
+    public function testCurlOptionsVerifyTlsCertificate()
+    {
+        $curlOptions = AuthnetApiFactory::CURL_OPTIONS;
+        self::assertTrue($curlOptions[CURLOPT_SSL_VERIFYPEER]);
+        self::assertSame(2, $curlOptions[CURLOPT_SSL_VERIFYHOST]);
+    }
 }
