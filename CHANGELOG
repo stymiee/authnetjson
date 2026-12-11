@@ -1,5 +1,12 @@
 CHANGE LOG
 
+2026-12-11 - Version 3.2.1
+--------------------------------------------
+### Security
+- AuthnetApiFactory no longer disables TLS certificate verification (`CURLOPT_SSL_VERIFYPEER`) for the JSON API and
+  Webhooks handlers. A server without a CA bundle now fails with cURL error 60 instead of sending credentials unverified;
+  configure `curl.cainfo` / `openssl.cafile` in php.ini.
+
 2023-02-17 - Version 3.2.0
 --------------------------------------------
 Added __set() and __isset() magic methods to JSON handling classes. Throws an exception if you try to set values in response objects.
